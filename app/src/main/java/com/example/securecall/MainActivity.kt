@@ -8,18 +8,31 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.ContactsContract
+import android.text.Editable
+import android.text.TextWatcher
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 
+data class ContactItem(val name: String, val number: String) {
+    override fun toString(): String = "$name\n$number"
+}
+
 class MainActivity : AppCompatActivity() {
 
     private lateinit var tvStatus: TextView
     private lateinit var etPhoneNumber: EditText
+    private lateinit var lvContacts: ListView
+    private val allContacts = mutableListOf<ContactItem>()
+    private val filteredContacts = mutableListOf<ContactItem>()
+    private lateinit var contactsAdapter: ArrayAdapter<ContactItem>
 
     private val roleRequestLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -31,9 +44,18 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.RequestPermission()
     ) { isGranted ->
         if (isGranted) {
-            placeCall()
+            val number = etPhoneNumber.text.toString().trim()
+            if (number.isNotEmpty()) placeCall(number)
         } else {
             Toast.makeText(this, "Call lagane ke liye permission zaroori hai", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private val multiPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        if (permissions[Manifest.permission.READ_CONTACTS] == true) {
+            loadContacts()
         }
     }
 
@@ -43,19 +65,46 @@ class MainActivity : AppCompatActivity() {
 
         tvStatus = findViewById(R.id.tvStatus)
         etPhoneNumber = findViewById(R.id.etPhoneNumber)
+        lvContacts = findViewById(R.id.lvContacts)
         val btnSetDefault = findViewById<Button>(R.id.btnSetDefault)
         val btnCall = findViewById<Button>(R.id.btnCall)
+
+        contactsAdapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, filteredContacts)
+        lvContacts.adapter = contactsAdapter
+
+        lvContacts.setOnItemClickListener { _, _, position, _ ->
+            val contact = filteredContacts[position]
+            checkPermissionAndCall(contact.number)
+        }
+
+        etPhoneNumber.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                filterContacts(s?.toString() ?: "")
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
 
         btnSetDefault.setOnClickListener {
             requestDefaultDialerRole()
         }
 
         btnCall.setOnClickListener {
-            checkPermissionAndCall()
+            val input = etPhoneNumber.text.toString().trim()
+            if (input.isEmpty()) {
+                Toast.makeText(this, "Pehle phone number daalein", Toast.LENGTH_SHORT).show()
+            } else {
+                checkPermissionAndCall(input)
+            }
         }
 
         requestAppPermissions()
         updateRoleStatus()
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS)
+            == PackageManager.PERMISSION_GRANTED
+        ) {
+            loadContacts()
+        }
     }
 
     private fun requestAppPermissions() {
@@ -73,28 +122,61 @@ class MainActivity : AppCompatActivity() {
             permissionsToRequest.add(Manifest.permission.READ_CONTACTS)
         }
         if (permissionsToRequest.isNotEmpty()) {
-            requestPermissions(permissionsToRequest.toTypedArray(), 202)
+            multiPermissionLauncher.launch(permissionsToRequest.toTypedArray())
         }
     }
 
-    private fun checkPermissionAndCall() {
-        val number = etPhoneNumber.text.toString().trim()
-        if (number.isEmpty()) {
-            Toast.makeText(this, "Pehle phone number daalein", Toast.LENGTH_SHORT).show()
-            return
+    private fun loadContacts() {
+        allContacts.clear()
+        val projection = arrayOf(
+            ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+            ContactsContract.CommonDataKinds.Phone.NUMBER
+        )
+        contentResolver.query(
+            ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+            projection,
+            null,
+            null,
+            ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " ASC"
+        )?.use { cursor ->
+            val nameIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
+            val numIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
+            while (cursor.moveToNext()) {
+                val name = cursor.getString(nameIdx) ?: "Unknown"
+                val number = cursor.getString(numIdx)?.replace("\\s+".toRegex(), "") ?: continue
+                allContacts.add(ContactItem(name, number))
+            }
         }
+        filterContacts(etPhoneNumber.text.toString())
+    }
 
+    private fun filterContacts(query: String) {
+        filteredContacts.clear()
+        if (query.isBlank()) {
+            filteredContacts.addAll(allContacts)
+        } else {
+            val q = query.lowercase()
+            filteredContacts.addAll(
+                allContacts.filter {
+                    it.name.lowercase().contains(q) || it.number.contains(q)
+                }
+            )
+        }
+        contactsAdapter.notifyDataSetChanged()
+    }
+
+    private fun checkPermissionAndCall(number: String) {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE)
             == PackageManager.PERMISSION_GRANTED
         ) {
-            placeCall()
+            placeCall(number)
         } else {
+            etPhoneNumber.setText(number)
             callPermissionLauncher.launch(Manifest.permission.CALL_PHONE)
         }
     }
 
-    private fun placeCall() {
-        val number = etPhoneNumber.text.toString().trim()
+    private fun placeCall(number: String) {
         val intent = Intent(Intent.ACTION_CALL).apply {
             data = Uri.parse("tel:$number")
         }
