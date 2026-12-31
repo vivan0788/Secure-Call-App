@@ -35,7 +35,9 @@ class IncomingCallActivity : FragmentActivity() {
 
         setContentView(R.layout.activity_incoming_call)
 
+        val tvCallBadge = findViewById<TextView>(R.id.tvCallBadge)
         val tvCallerInfo = findViewById<TextView>(R.id.tvCallerInfo)
+        val tvLockHint = findViewById<TextView>(R.id.tvLockHint)
         val btnAnswer = findViewById<Button>(R.id.btnAnswer)
         val btnReject = findViewById<Button>(R.id.btnReject)
 
@@ -45,11 +47,15 @@ class IncomingCallActivity : FragmentActivity() {
         val callerNumber = SecureInCallService.activeCall?.details?.handle?.schemeSpecificPart ?: "Unknown"
 
         if (isLocked) {
-            tvCallerInfo.text = "Hidden Caller (Locked)"
+            tvCallBadge.text = "LOCKED INCOMING CALL"
+            tvCallerInfo.text = "Hidden Caller"
+            tvLockHint.text = "Call receive karne ke liye unlock karein"
             btnAnswer.text = "Unlock & Answer"
         } else {
+            tvCallBadge.text = "INCOMING CALL"
             tvCallerInfo.text = callerNumber
-            btnAnswer.text = "Answer Call"
+            tvLockHint.text = "Secure Call"
+            btnAnswer.text = "Answer"
         }
 
         btnReject.setOnClickListener {
@@ -68,7 +74,9 @@ class IncomingCallActivity : FragmentActivity() {
 
     private fun showAuthPrompt() {
         val executor = ContextCompat.getMainExecutor(this)
-        val biometricPrompt = BiometricPrompt(this, executor,
+        val biometricPrompt = BiometricPrompt(
+            this,
+            executor,
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                     super.onAuthenticationSucceeded(result)
@@ -79,7 +87,8 @@ class IncomingCallActivity : FragmentActivity() {
                     super.onAuthenticationError(errorCode, errString)
                     Toast.makeText(applicationContext, "Auth Failed: $errString", Toast.LENGTH_SHORT).show()
                 }
-            })
+            }
+        )
 
         val promptInfo = BiometricPrompt.PromptInfo.Builder()
             .setTitle("Call Receive Karne ke liye Unlock Karein")
