@@ -35,6 +35,9 @@ class IncomingCallActivity : FragmentActivity() {
 
         setContentView(R.layout.activity_incoming_call)
 
+        val prefs = getSharedPreferences("secure_call_prefs", Context.MODE_PRIVATE)
+        val hideCaller = prefs.getBoolean("hide_caller", true)
+
         val tvCallBadge = findViewById<TextView>(R.id.tvCallBadge)
         val tvCallerInfo = findViewById<TextView>(R.id.tvCallerInfo)
         val tvLockHint = findViewById<TextView>(R.id.tvLockHint)
@@ -48,7 +51,7 @@ class IncomingCallActivity : FragmentActivity() {
 
         if (isLocked) {
             tvCallBadge.text = "LOCKED INCOMING CALL"
-            tvCallerInfo.text = "Hidden Caller"
+            tvCallerInfo.text = if (hideCaller) "Hidden Caller" else callerNumber
             tvLockHint.text = "Call receive karne ke liye unlock karein"
             btnAnswer.text = "Unlock & Answer"
         } else {
@@ -64,11 +67,8 @@ class IncomingCallActivity : FragmentActivity() {
         }
 
         btnAnswer.setOnClickListener {
-            if (isLocked && keyguardManager.isKeyguardLocked) {
-                showAuthPrompt()
-            } else {
-                answerCall()
-            }
+            if (isLocked && keyguardManager.isKeyguardLocked) showAuthPrompt()
+            else answerCall()
         }
     }
 
@@ -106,7 +106,6 @@ class IncomingCallActivity : FragmentActivity() {
         val call = SecureInCallService.activeCall
         if (call != null && call.state == Call.STATE_RINGING) {
             call.answer(VideoProfile.STATE_AUDIO_ONLY)
-            Toast.makeText(this, "Call Connected", Toast.LENGTH_SHORT).show()
             finish()
         } else {
             Toast.makeText(this, "Koi active ringing call nahi hai", Toast.LENGTH_SHORT).show()
