@@ -8,7 +8,6 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
-    
 
     <application
         android:allowBackup="true"
@@ -41,6 +40,11 @@
             android:showOnLockScreen="true"
             android:turnScreenOn="true" />
 
+        <activity
+            android:name=".OngoingCallActivity"
+            android:exported="false"
+            android:launchMode="singleTask" />
+
         <service
             android:name=".SecureInCallService"
             android:permission="android.permission.BIND_INCALL_SERVICE"
@@ -52,15 +56,10 @@
                 <action android:name="android.telecom.InCallService" />
             </intent-filter>
         </service>
-        <activity
-    android:name=".OngoingCallActivity"
-    android:exported="false"
-    android:launchMode="singleTask" />
 
-<receiver
-    android:name=".CallActionReceiver"
-    android:exported="false" />
-        
+        <receiver
+            android:name=".CallActionReceiver"
+            android:exported="false" />
 
     </application>
 </manifest>
