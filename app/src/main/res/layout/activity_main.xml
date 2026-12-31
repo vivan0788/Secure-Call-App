@@ -3,63 +3,264 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:background="#0D1117">
 
-    <TextView
-        android:id="@+id/tvStatus"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Secure Call Setup"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="8dp" />
-
-    <Button
-        android:id="@+id/btnSetDefault"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Set as Default Phone App"
-        android:layout_marginBottom="12dp" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginBottom="12dp">
-
-        <EditText
-            android:id="@+id/etPhoneNumber"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:hint="Number ya Naam search karein"
-            android:inputType="text"
-            android:textSize="16sp"
-            android:padding="10dp" />
-
-        <Button
-            android:id="@+id/btnCall"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Call"
-            android:backgroundTint="#2E7D32"
-            android:textColor="#FFFFFF"
-            android:layout_marginStart="8dp" />
-    </LinearLayout>
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Contacts (tap karke call lagayein)"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="6dp" />
-
-    <ListView
-        android:id="@+id/lvContacts"
+    <!-- Top Content Area -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_weight="1">
+
+        <!-- 1. KEYPAD TAB -->
+        <LinearLayout
+            android:id="@+id/tabKeypad"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:gravity="bottom"
+            android:padding="20dp"
+            android:visibility="visible">
+
+            <TextView
+                android:id="@+id/tvDialDisplay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text=""
+                android:hint="Number dial karein"
+                android:textColorHint="#6E7681"
+                android:textColor="#F0F6FC"
+                android:textSize="32sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:padding="16dp"
+                android:layout_marginBottom="16dp" />
+
+            <!-- Row 1: 1 2 3 -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="12dp">
+                <Button android:id="@+id/btn1" android:layout_width="0dp" android:layout_height="64dp" android:layout_weight="1" android:text="1" android:textSize="24sp" android:backgroundTint="#161B22" android:textColor="#F0F6FC" android:layout_margin="4dp"/>
+                <Button android:id="@+id/btn2" android:layout_width="0dp" android:layout_height="64dp" android:layout_weight="1" android:text="2" android:textSize="24sp" android:backgroundTint="#161B22" android:textColor="#F0F6FC" android:layout_margin="4dp"/>
+                <Button android:id="@+id/btn3" android:layout_width="0dp" android:layout_height="64dp" android:layout_weight="1" android:text="3" android:textSize="24sp" android:backgroundTint="#161B22" android:textColor="#F0F6FC" android:layout_margin="4dp"/>
+            </LinearLayout>
+
+            <!-- Row 2: 4 5 6 -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="12dp">
+                <Button android:id="@+id/btn4" android:layout_width="0dp" android:layout_height="64dp" android:layout_weight="1" android:text="4" android:textSize="24sp" android:backgroundTint="#161B22" android:textColor="#F0F6FC" android:layout_margin="4dp"/>
+                <Button android:id="@+id/btn5" android:layout_width="0dp" android:layout_height="64dp" android:layout_weight="1" android:text="5" android:textSize="24sp" android:backgroundTint="#161B22" android:textColor="#F0F6FC" android:layout_margin="4dp"/>
+                <Button android:id="@+id/btn6" android:layout_width="0dp" android:layout_height="64dp" android:layout_weight="1" android:text="6" android:textSize="24sp" android:backgroundTint="#161B22" android:textColor="#F0F6FC" android:layout_margin="4dp"/>
+            </LinearLayout>
+
+            <!-- Row 3: 7 8 9 -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="12dp">
+                <Button android:id="@+id/btn7" android:layout_width="0dp" android:layout_height="64dp" android:layout_weight="1" android:text="7" android:textSize="24sp" android:backgroundTint="#161B22" android:textColor="#F0F6FC" android:layout_margin="4dp"/>
+                <Button android:id="@+id/btn8" android:layout_width="0dp" android:layout_height="64dp" android:layout_weight="1" android:text="8" android:textSize="24sp" android:backgroundTint="#161B22" android:textColor="#F0F6FC" android:layout_margin="4dp"/>
+                <Button android:id="@+id/btn9" android:layout_width="0dp" android:layout_height="64dp" android:layout_weight="1" android:text="9" android:textSize="24sp" android:backgroundTint="#161B22" android:textColor="#F0F6FC" android:layout_margin="4dp"/>
+            </LinearLayout>
+
+            <!-- Row 4: * 0 # -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="16dp">
+                <Button android:id="@+id/btnStar" android:layout_width="0dp" android:layout_height="64dp" android:layout_weight="1" android:text="*" android:textSize="24sp" android:backgroundTint="#161B22" android:textColor="#F0F6FC" android:layout_margin="4dp"/>
+                <Button android:id="@+id/btn0" android:layout_width="0dp" android:layout_height="64dp" android:layout_weight="1" android:text="0" android:textSize="24sp" android:backgroundTint="#161B22" android:textColor="#F0F6FC" android:layout_margin="4dp"/>
+                <Button android:id="@+id/btnHash" android:layout_width="0dp" android:layout_height="64dp" android:layout_weight="1" android:text="#" android:textSize="24sp" android:backgroundTint="#161B22" android:textColor="#F0F6FC" android:layout_margin="4dp"/>
+            </LinearLayout>
+
+            <!-- Call & Delete Row -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center">
+                <Button
+                    android:id="@+id/btnDialCall"
+                    android:layout_width="0dp"
+                    android:layout_height="58dp"
+                    android:layout_weight="2"
+                    android:text="Call"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:backgroundTint="#238636"
+                    android:textColor="#FFFFFF"
+                    android:layout_marginEnd="8dp" />
+
+                <Button
+                    android:id="@+id/btnBackspace"
+                    android:layout_width="0dp"
+                    android:layout_height="58dp"
+                    android:layout_weight="1"
+                    android:text="⌫"
+                    android:textSize="20sp"
+                    android:backgroundTint="#21262D"
+                    android:textColor="#F0F6FC" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 2. RECENTS TAB -->
+        <LinearLayout
+            android:id="@+id/tabRecents"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Recent Calls"
+                android:textColor="#F0F6FC"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="12dp" />
+
+            <ListView
+                android:id="@+id/lvRecents"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:divider="#30363D"
+                android:dividerHeight="1dp" />
+        </LinearLayout>
+
+        <!-- 3. CONTACTS TAB -->
+        <LinearLayout
+            android:id="@+id/tabContacts"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Contacts"
+                android:textColor="#F0F6FC"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="10dp" />
+
+            <EditText
+                android:id="@+id/etSearchContact"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Naam ya number search karein..."
+                android:textColor="#F0F6FC"
+                android:textColorHint="#8B949E"
+                android:background="#161B22"
+                android:padding="12dp"
+                android:layout_marginBottom="12dp" />
+
+            <ListView
+                android:id="@+id/lvContacts"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:divider="#30363D"
+                android:dividerHeight="1dp" />
+        </LinearLayout>
+
+        <!-- 4. SETTINGS TAB -->
+        <LinearLayout
+            android:id="@+id/tabSettings"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="20dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Security Settings"
+                android:textColor="#F0F6FC"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="20dp" />
+
+            <TextView
+                android:id="@+id/tvStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Status: Checking..."
+                android:textColor="#58A6FF"
+                android:textSize="16sp"
+                android:layout_marginBottom="12dp" />
+
+            <Button
+                android:id="@+id/btnSetDefault"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Set as Default Phone App"
+                android:backgroundTint="#1F6FEB"
+                android:textColor="#FFFFFF"
+                android:layout_marginBottom="24dp" />
+
+            <Switch
+                android:id="@+id/switchLockProtection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Lock Screen Call Protection"
+                android:textColor="#F0F6FC"
+                android:textSize="16sp"
+                android:checked="true"
+                android:layout_marginBottom="16dp" />
+
+            <Switch
+                android:id="@+id/switchHideCaller"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Hide Caller Number When Locked"
+                android:textColor="#F0F6FC"
+                android:textSize="16sp"
+                android:checked="true" />
+
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Bottom Navigation Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:orientation="horizontal"
+        android:background="#161B22"
+        android:gravity="center">
+
+        <Button
+            android:id="@+id/navKeypad"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="Keypad"
+            android:textAllCaps="false"
+            android:textSize="13sp"
+            android:backgroundTint="#161B22"
+            android:textColor="#58A6FF" />
+
+        <Button
+            android:id="@+id/navRecents"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="Recents"
+            android:textAllCaps="false"
+            android:textSize="13sp"
+            android:backgroundTint="#161B22"
+            android:textColor="#8B949E" />
+
+        <Button
+            android:id="@+id/navContacts"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="Contacts"
+            android:textAllCaps="false"
+            android:textSize="13sp"
+            android:backgroundTint="#161B22"
+            android:textColor="#8B949E" />
+
+        <Button
+            android:id="@+id/navSettings"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="Settings"
+            android:textAllCaps="false"
+            android:textSize="13sp"
+            android:backgroundTint="#161B22"
+            android:textColor="#8B949E" />
+    </LinearLayout>
 
 </LinearLayout>
