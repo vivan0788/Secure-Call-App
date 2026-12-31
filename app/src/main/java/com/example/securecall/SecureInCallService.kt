@@ -27,7 +27,19 @@ class SecureInCallService : InCallService() {
         super.onCallAdded(call)
         activeCall = call
 
-        // Call connect (STATE_ACTIVE) hone par Timer wali OngoingCallActivity kholein
+        // Outgoing call (DIALING / CONNECTING) par TURANT OngoingCallActivity kholein
+        if (call.state == Call.STATE_DIALING ||
+            call.state == Call.STATE_CONNECTING ||
+            call.state == Call.STATE_SELECT_PHONE_ACCOUNT
+        ) {
+            val outgoingIntent = Intent(this, OngoingCallActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            startActivity(outgoingIntent)
+            return
+        }
+
+        // Call connect (STATE_ACTIVE) hone par bhi OngoingCallActivity kholein
         call.registerCallback(object : Call.Callback() {
             override fun onStateChanged(call: Call, state: Int) {
                 super.onStateChanged(call, state)
@@ -40,18 +52,12 @@ class SecureInCallService : InCallService() {
             }
         })
 
-        // Outgoing call ho to notification ya lock screen na dikhayein
-        if (call.state == Call.STATE_DIALING || call.state == Call.STATE_CONNECTING) {
-            return
-        }
-
         val keyguardManager = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
         val isLocked = keyguardManager.isKeyguardLocked
 
         createNotificationChannel()
 
         if (isLocked) {
-            // Phone LOCKED hai -> Lock screen Activity dikhayein
             val intent = Intent(this, IncomingCallActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 putExtra("IS_LOCKED", true)
@@ -78,10 +84,9 @@ class SecureInCallService : InCallService() {
             try {
                 startActivity(intent)
             } catch (e: Exception) {
-                // Full screen intent upar se handle kar lega
+                // Full screen intent fallback
             }
         } else {
-            // Phone UNLOCKED hai -> Normal Call Notification popup (Answer / Reject)
             val callerNumber = call.details?.handle?.schemeSpecificPart ?: "Unknown Caller"
 
             val openIntent = Intent(this, IncomingCallActivity::class.java).apply {
