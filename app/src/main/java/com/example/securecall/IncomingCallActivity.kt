@@ -98,6 +98,7 @@ class IncomingCallActivity : FragmentActivity() {
         if (call != null && call.state == Call.STATE_RINGING) {
             call.answer(VideoProfile.STATE_AUDIO_ONLY)
             Toast.makeText(this, "Call Connected", Toast.LENGTH_SHORT).show()
+            finish()
         } else {
             Toast.makeText(this, "Koi active ringing call nahi hai", Toast.LENGTH_SHORT).show()
             finish()
