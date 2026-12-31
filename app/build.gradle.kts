@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.securecall"
+    namespace = "com.vivanx.securecallapp"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.example.securecall"
+        applicationId = "com.vivanx.securecallapp"
         minSdk = 29
         targetSdk = 34
         versionCode = 1
